@@ -171,7 +171,7 @@ function qSpell(item) {
   $$('.slot').forEach(s => s.onclick = () => { if ($('#nextBtn').hidden) { placed[s.dataset.s] = null; draw(); } });
   $('#hear').onclick = async () => { hush(); await say(item.w); };
   $('#nextBtn').onclick = next;
-  setTimeout(() => say(item.w), 300);
+  say(item.w);
 }
 
 /* ---------- Game: Balloon Pop ---------- */
@@ -199,7 +199,7 @@ function qBalloon(item) {
   });
   $('#hear').onclick = () => { hush(); say(item.w); };
   $('#nextBtn').onclick = next;
-  setTimeout(() => say('Pop ' + item.w), 300);
+  say('Pop ' + item.w);
 }
 
 /* ---------- Game: Alien Words ---------- */

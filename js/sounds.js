@@ -104,31 +104,48 @@ function hush() {
   try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); speech.lastCancel = Date.now(); } } catch (e) {}
 }
 function unlockSpeech() {
-  if (!speech.ok) return;
+  if (!speech.ok || speech.unlocked) return; speech.unlocked = true;
   try { speechSynthesis.resume(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
 }
-document.addEventListener('pointerdown', unlockSpeech, { once: true, capture: true });
+// On a touch screen only the end of a tap counts as a tap for starting sound.
+['pointerup', 'touchend', 'click'].forEach(t => document.addEventListener(t, unlockSpeech, { once: true, capture: true }));
 document.addEventListener('keydown', unlockSpeech, { once: true, capture: true });
 function say(text, rate) {
   return new Promise(res => {
     if (!speech.ok) { noSound(); return res(); }
     const alone = String(text).trim().toLowerCase().replace(/[^a-z']/g, '');
-    const u = new SpeechSynthesisUtterance(/^[a-z']+$/i.test(String(text).trim().replace(/[.!?,]$/, '')) && SAY_AS[alone] ? SAY_AS[alone] : text);
-    const v = pickVoice(); u.lang = 'en-GB';
-    if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
-    u.rate = rate || S.rate; u.pitch = 1.05; u.volume = 1;
-    speech.keep.push(u); if (speech.keep.length > 20) speech.keep.shift();
-    let started = false, done = false;
+    const spoken = /^[a-z']+$/i.test(String(text).trim().replace(/[.!?,]$/, '')) && SAY_AS[alone] ? SAY_AS[alone] : text;
+    const r = rate || S.rate;
+    let started = false, done = false, tries = 0;
     const fin = () => { if (!done) { done = true; res(); } };
-    u.onstart = () => { started = true; speech.heard = true; speech.misses = 0; hideNoSound(); };
-    u.onend = fin;
-    u.onerror = e => { if (e && /interrupted|canceled|not-allowed/.test(e.error)) { started = true; } fin(); };
+    const make = () => {
+      const u = new SpeechSynthesisUtterance(spoken);
+      const v = pickVoice(); u.lang = 'en-GB';
+      if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
+      u.rate = r; u.pitch = 1.05; u.volume = 1;
+      u.onstart = () => { started = true; speech.heard = true; speech.misses = 0; hideNoSound(); };
+      u.onend = fin;
+      u.onerror = e => { if (e && /interrupted|canceled/.test(e.error)) { started = true; return fin(); } if (!retry()) fin(); };
+      speech.keep.push(u); if (speech.keep.length > 20) speech.keep.shift();
+      return u;
+    };
+    // Speak straight away, inside the tap, because iPad Safari only lets a tap start speech.
+    // If a stuck queue or a just-cancelled voice swallows it, clear the queue and try once more.
+    const speak = () => { try { speechSynthesis.resume(); speechSynthesis.speak(make()); } catch (e) { fin(); } };
+    const retry = () => {
+      if (started || done || tries++ >= 1) return false;
+      try { if (speechSynthesis.speaking) return false; } catch (e) {} // another line is still talking; wait our turn
+      try { speechSynthesis.cancel(); } catch (e) {}
+      setTimeout(speak, 60); return true;
+    };
+    try { if (speechSynthesis.pending && !speechSynthesis.speaking) speechSynthesis.cancel(); } catch (e) {}
+    speak();
+    setTimeout(() => { if (!started && !done) retry(); }, 700);
     setTimeout(() => {
       if (!started && !done && !speech.heard && ++speech.misses >= 2) noSound();
-      fin();
-    }, 900 + text.length * 160 / u.rate);
-    const go = () => { try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) { fin(); } };
-    if (Date.now() - speech.lastCancel < 200) setTimeout(go, 150); else go();
+      if (!started) fin();
+    }, 1600);
+    setTimeout(fin, 1600 + String(spoken).length * 180 / r); // never wait forever
   });
 }
 // A friendly helper that appears when speech does not seem to be working.
