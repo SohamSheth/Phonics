@@ -1,11 +1,11 @@
 /* Blend & Read service worker: lets the app open and play with no internet.
    App files: try the network first so updates arrive straight away, fall back to the saved copy offline.
    Fonts: use the saved copy first (they never change). Everything else (Claude, the speech model) is left alone. */
-const VERSION = 'blend-read-v2';
+const VERSION = 'blend-read-v4';
 const APP_FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/style.css',
-  'js/data.js', 'js/sounds.js', 'js/games.js', 'js/book-maker.js', 'js/main.js',
+  'js/data.js', 'js/art.js', 'js/sounds.js', 'js/scenes.js', 'js/games.js', 'js/book-maker.js', 'js/main.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

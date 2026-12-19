@@ -70,18 +70,53 @@ function pickVoice() {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let run = 0; // bump to cancel any speaking sequence in progress
-function hush() { run++; try { speechSynthesis.cancel(); } catch (e) {} }
+// Safari (iPad/iPhone) quirks this works around: speech must first start from a tap; speech started
+// straight after cancel() is often dropped; utterances can be garbage-collected mid-sentence.
+const speech = { ok: 'speechSynthesis' in window, heard: false, misses: 0, lastCancel: 0, keep: [] };
+function hush() {
+  run++;
+  try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); speech.lastCancel = Date.now(); } } catch (e) {}
+}
+function unlockSpeech() {
+  if (!speech.ok) return;
+  try { speechSynthesis.resume(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+}
+document.addEventListener('pointerdown', unlockSpeech, { once: true, capture: true });
+document.addEventListener('keydown', unlockSpeech, { once: true, capture: true });
 function say(text, rate) {
   return new Promise(res => {
-    if (!('speechSynthesis' in window)) return res();
+    if (!speech.ok) { noSound(); return res(); }
     const u = new SpeechSynthesisUtterance(text);
     const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
-    u.rate = rate || S.rate; u.pitch = 1.05;
-    let done = false; const fin = () => { if (!done) { done = true; res(); } };
-    u.onend = fin; u.onerror = fin; setTimeout(fin, 900 + text.length * 160 / u.rate);
-    speechSynthesis.speak(u);
+    u.rate = rate || S.rate; u.pitch = 1.05; u.volume = 1;
+    speech.keep.push(u); if (speech.keep.length > 20) speech.keep.shift();
+    let started = false, done = false;
+    const fin = () => { if (!done) { done = true; res(); } };
+    u.onstart = () => { started = true; speech.heard = true; speech.misses = 0; hideNoSound(); };
+    u.onend = fin;
+    u.onerror = e => { if (e && /interrupted|canceled|not-allowed/.test(e.error)) { started = true; } fin(); };
+    setTimeout(() => {
+      if (!started && !done && !speech.heard && ++speech.misses >= 2) noSound();
+      fin();
+    }, 900 + text.length * 160 / u.rate);
+    const go = () => { try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) { fin(); } };
+    if (Date.now() - speech.lastCancel < 200) setTimeout(go, 150); else go();
   });
 }
+// A friendly helper that appears when speech does not seem to be working.
+function noSound() {
+  if (document.getElementById('noSound') || store.get('nosoundHidden', false)) return;
+  const d = document.createElement('div'); d.id = 'noSound'; d.className = 'nosound'; d.setAttribute('role', 'alert');
+  d.innerHTML = `<b>🔇 Can’t hear anything?</b>
+    <ul><li>Turn the volume up, and check the iPad or iPhone is not on silent (the bell in Control Centre).</li>
+    <li>If you opened this inside the Claude app, open the link in <b>Safari</b> or <b>Chrome</b> instead.</li>
+    ${speech.ok ? '' : '<li>This browser cannot speak. Try Safari, Chrome or Edge.</li>'}</ul>
+    <div class="row" style="justify-content:flex-start"><button class="big small" id="nsTest">🔊 Test sound</button><button class="big light small" id="nsClose">Close</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector('#nsTest').onclick = () => { hush(); say('Hello! Can you hear me?'); };
+  d.querySelector('#nsClose').onclick = () => { store.set('nosoundHidden', true); d.remove(); };
+}
+function hideNoSound() { const d = document.getElementById('noSound'); if (d) d.remove(); }
 function playUrl(url) {
   return new Promise(res => { const a = new Audio(url); a.onended = res; a.onerror = res; a.play().catch(res); setTimeout(res, 2500); });
 }

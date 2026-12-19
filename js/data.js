@@ -35,77 +35,78 @@ const TRICKY = new Set(['the','to','i','no','go','into','he','she','we','me','be
   'said','so','have','like','some','come','were','there','little','one','do','when','out','what','put','push','pull','full',
   'of','is','his','has','as','a','look','good','see','oh']);
 
+// Each page is [setting, pictures (space separated), words]. Settings are drawn in js/scenes.js.
 const STORIES = [
-  { id:'catrat', title:'The Cat and the Rat', icon:'🐱', set:'cvc', bc:'#ffe0b8', pages:[
-    ['🐱🟫','A cat sat on a mat.'],
-    ['🐀💨','A rat ran to the mat.'],
-    ['🐱⬆️🐀','The cat got up. Run, rat, run!'],
-    ['🐀📦','The rat hid in a big box.'],
-    ['😿','The cat is sad. No rat!']],
+  { id:'catrat', title:'The Cat and the Rat', icon:'🐈', set:'cvc', pages:[
+    ['home','🐈','A cat sat on a mat.'],
+    ['home','🐀','A rat ran to the mat.'],
+    ['home','🐈 🐀','The cat got up. Run, rat, run!'],
+    ['home','📦 🐀','The rat hid in a big box.'],
+    ['home','😿 📦','The cat is sad. No rat!']],
     q:{ text:'Where did the rat hide?', options:['📦','🛏️','🎩'], answer:0 } },
-  { id:'bus', title:'The Big Red Bus', icon:'🚌', set:'cvc', bc:'#ffd3cf', pages:[
-    ['👩🧔🚌','Mum and Dad get on the bus.'],
-    ['🚌🔴','The bus is big and red.'],
-    ['🐶🚌','A dog hops on. Yap, yap!'],
-    ['🚌⛰️','The bus gets to the top of the hill.'],
-    ['😄🚌','It is fun on the bus!']],
+  { id:'bus', title:'The Big Red Bus', icon:'🚌', set:'cvc', pages:[
+    ['town','👩 🧔 🚌','Mum and Dad get on the bus.'],
+    ['town','🚌','The bus is big and red.'],
+    ['town','🐕 🚌','A dog hops on. Yap, yap!'],
+    ['park','🚌 ☀️','The bus gets to the top of the hill.'],
+    ['park','👩 🚌 🧔','It is fun on the bus!']],
     q:{ text:'What got on the bus?', options:['🐱','🐶','🐷'], answer:1 } },
-  { id:'pip', title:'Pip the Pup', icon:'🐕', set:'cvc', bc:'#e6d6c3', pages:[
-    ['🐕','Pip is a pup.'],
-    ['🐕🟤','Pip digs in the mud.'],
-    ['🟤🐕🟤','Pip is a mud pup!'],
-    ['🐕🛁','Pip gets in the tub.'],
-    ['🧼🐕🧼','Rub a dub dub! Pip is not a mud pup.'],
-    ['🐕😴','Pip naps on the rug.']],
+  { id:'pip', title:'Pip the Pup', icon:'🐕', set:'cvc', pages:[
+    ['park','🐕','Pip is a pup.'],
+    ['park','🐕 🪨','Pip digs in the mud.'],
+    ['park','🐕 💦','Pip is a mud pup!'],
+    ['home','🐕 🛁','Pip gets in the tub.'],
+    ['home','🛁 🧼','Rub a dub dub! Pip is not a mud pup.'],
+    ['home','🐕 💤','Pip naps on the rug.']],
     q:{ text:'Where did Pip get clean?', options:['🛏️','🚌','🛁'], answer:2 } },
-  { id:'hen', title:'The Hen and the Egg', icon:'🐔', set:'cvc', bc:'#fff1b8', pages:[
-    ['🐔🥚','A hen sat on an egg.'],
-    ['🥚👂','The egg went tap, tap, tap.'],
-    ['🐣','Pop! A chick got out.'],
-    ['🐔💛🐥','The hen is glad.'],
-    ['🐔🤗🐥','Hug, hug, hug!']],
+  { id:'hen', title:'The Hen and the Egg', icon:'🐔', set:'cvc', pages:[
+    ['farm','🐔 🥚','A hen sat on an egg.'],
+    ['farm','🥚','The egg went tap, tap, tap.'],
+    ['farm','🐣','Pop! A chick got out.'],
+    ['farm','🐔 🐥','The hen is glad.'],
+    ['farm','🐔 ❤️ 🐥','Hug, hug, hug!']],
     q:{ text:'What came out of the egg?', options:['🐶','🐥','🐛'], answer:1 } },
-  { id:'sun', title:'Fun in the Sun', icon:'☀️', set:'cvc', bc:'#ffe8a3', pages:[
-    ['👦👧🏖️','Sam and Meg run to the sand.'],
-    ['👦⛏️','Sam digs a big pit.'],
-    ['👧🪣','Meg has a red bucket.'],
-    ['💦👦💦','Splash! Sam gets wet.'],
-    ['☀️😴😴','The sun is hot. Sam and Meg nap.']],
+  { id:'sun', title:'Fun in the Sun', icon:'☀️', set:'cvc', pages:[
+    ['beach','👦 👧 ☀️','Sam and Meg run to the sand.'],
+    ['beach','👦 ⛏️','Sam digs a big pit.'],
+    ['beach','👧 🪣','Meg has a red bucket.'],
+    ['sea','👦 💦','Splash! Sam gets wet.'],
+    ['beach','👦 💤 👧 ☀️','The sun is hot. Sam and Meg nap.']],
     q:{ text:'Who got wet?', options:['👦','👧','🐶'], answer:0 } },
-  { id:'fox', title:'Fox in a Box', icon:'🦊', set:'cvc', bc:'#ffd1a6', pages:[
-    ['🦊📦','A fox got in a box.'],
-    ['📦','The box had a lid.'],
-    ['✊📦❓','Tap, tap! Is the fox in the box?'],
-    ['🦊⬆️📦','Yes! The fox pops up.'],
-    ['🦊😂','Ha, ha, ha!']],
+  { id:'fox', title:'Fox in a Box', icon:'🦊', set:'cvc', pages:[
+    ['forest','🦊 📦','A fox got in a box.'],
+    ['forest','📦','The box had a lid.'],
+    ['forest','📦 ❓','Tap, tap! Is the fox in the box?'],
+    ['forest','🦊 📦','Yes! The fox pops up.'],
+    ['forest','🦊 😂','Ha, ha, ha!']],
     q:{ text:'What was in the box?', options:['🐀','🐔','🦊'], answer:2 } },
-  { id:'bug', title:'The Bug on the Log', icon:'🐛', set:'cvc', bc:'#d4f0c6', pages:[
-    ['🐛🪵','A bug sat on a log.'],
-    ['☀️🐛','It got hot in the sun.'],
-    ['🐔💨','A big hen ran up. Peck, peck!'],
-    ['🐛🍯','The bug hid in a pot.'],
-    ['🐔❓','The hen did not get the bug!']],
+  { id:'bug', title:'The Bug on the Log', icon:'🐛', set:'cvc', pages:[
+    ['forest','🐛 🪵','A bug sat on a log.'],
+    ['park','🐛 ☀️','It got hot in the sun.'],
+    ['park','🐔 🐛','A big hen ran up. Peck, peck!'],
+    ['park','🍯 🐛','The bug hid in a pot.'],
+    ['park','🐔 ❓','The hen did not get the bug!']],
     q:{ text:'Where did the bug hide?', options:['🍯','📦','🎩'], answer:0 } },
-  { id:'chips', title:'Fish and Chips', icon:'🍟', set:'dig', bc:'#cfe8ff', pages:[
-    ['🧔🧒🏪','Dad and I go to the shop.'],
-    ['🐟🍟','We get fish and chips.'],
-    ['🧒🪑','I sit on a bench.'],
-    ['🍟🔥','The chips are hot!'],
-    ['😋','Yum! I am full.']],
+  { id:'chips', title:'Fish and Chips', icon:'🍟', set:'dig', pages:[
+    ['town','🧔 🧒 🏪','Dad and I go to the shop.'],
+    ['town','🐟 🍟','We get fish and chips.'],
+    ['park','🧒 🪑','I sit on a bench.'],
+    ['park','🍟 🔥','The chips are hot!'],
+    ['park','🧒 😋','Yum! I am full.']],
     q:{ text:'What did they get at the shop?', options:['🍦','🍟','🍕'], answer:1 } },
-  { id:'ship', title:'Ten Men on a Ship', icon:'🚢', set:'dig', bc:'#c4e6f5', pages:[
-    ['🚢🌊','Ten men on a ship.'],
-    ['🔔','Ring the bell! Ding, dong!'],
-    ['🐟💦','A big fish! Splash!'],
-    ['🚢⚓','The ship gets to the dock.'],
-    ['🏃🏃🏃','The men jump off.']],
+  { id:'ship', title:'Ten Men on a Ship', icon:'🚢', set:'dig', pages:[
+    ['sea','🚢','Ten men on a ship.'],
+    ['sea','🔔','Ring the bell! Ding, dong!'],
+    ['sea','🐟 💦','A big fish! Splash!'],
+    ['beach','🚢 ⚓','The ship gets to the dock.'],
+    ['beach','🏃 🏃 🏃','The men jump off.']],
     q:{ text:'What did the men ring?', options:['🔔','📞','💍'], answer:0 } },
-  { id:'moon', title:'Good Night, Moon', icon:'🌙', set:'dig', bc:'#d9d2f5', pages:[
-    ['🌃','It is night.'],
-    ['🧒👀','I look up.'],
-    ['🌙','I see the moon.'],
-    ['⭐✨⭐','I see a lot of stars.'],
-    ['😴🌙','Good night!']],
+  { id:'moon', title:'Good Night, Moon', icon:'🌙', set:'dig', pages:[
+    ['night','🏠','It is night.'],
+    ['night','🧒','I look up.'],
+    ['night','🧒 🌙','I see the moon.'],
+    ['night','⭐ ✨ ⭐ 🧒','I see a lot of stars.'],
+    ['night','😴 🌙','Good night!']],
     q:{ text:'What did they see?', options:['☀️','🌧️','🌙'], answer:2 } }
 ];
 

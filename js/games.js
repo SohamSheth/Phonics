@@ -58,8 +58,8 @@ function home() {
   G = null;
   const greet = pick(['Hi! What shall we play?','Ready to read? Pick a game!','Let’s blend some words!']);
   render(`
-    <div class="hello"><div class="owl" aria-hidden="true">🦉</div><div class="bubble">${greet}</div></div>
-    <div class="games">${GAMES.map(g => `<button class="tile" style="--c:${g.c}" data-go="${g.id}"><span class="ic">${g.ic}</span><b>${g.name}</b><small>${g.sub}</small></button>`).join('')}</div>
+    <div class="hello"><div class="owl" aria-hidden="true">${pic('🦉')}</div><div class="bubble">${greet}</div></div>
+    <div class="games">${GAMES.map(g => `<button class="tile" style="--c:${g.c}" data-go="${g.id}"><span class="ic">${pic(g.ic)}</span><b>${g.name}</b><small>${g.sub}</small></button>`).join('')}</div>
     <p class="levelnote">Playing ${LEVEL_NAME[S.level]}.</p>
     <div class="row" style="margin-top:8px"><button class="big light hold" id="grownups"><span class="fill"></span>Grown-ups (press and hold)</button></div>`);
   $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
@@ -95,7 +95,7 @@ function qBlend(item) {
     <p class="prompt">Tap each sound. Then blend it!</p>
     ${wordHTML(item.w)}<div class="swoosh" id="sw"></div>
     <button class="big purple" id="blendBtn" disabled>Blend it!</button>
-    <div id="reveal" hidden><div class="pic pop">${item.e}</div><div class="row"><button class="big light" id="again">🔊 Again</button><button class="big" id="nextBtn">Next ➜</button></div></div>
+    <div id="reveal" hidden><div class="pic pop">${pic(item.e)}</div><div class="row"><button class="big light" id="again">🔊 Again</button><button class="big" id="nextBtn">Next ➜</button></div></div>
   </div>`);
   const btns = wireSounds(); const heard = new Set();
   $('.word').addEventListener('heard', e => { heard.add(e.target.dataset.i); if (heard.size === btns.length) $('#blendBtn').disabled = false; });
@@ -116,7 +116,7 @@ function qMatch(item) {
   render(`<div class="card">${progressHTML()}
     <p class="prompt">Read the word. Which picture is it?</p>
     ${wordHTML(item.w)}
-    <div class="choices">${opts.map(o => `<button class="choice" data-w="${o.w}" aria-label="picture">${o.e}</button>`).join('')}</div>
+    <div class="choices">${opts.map(o => `<button class="choice" data-w="${o.w}" aria-label="picture">${pic(o.e)}</button>`).join('')}</div>
     <div class="row"><button class="big light" id="hint" hidden>🔊 Sound it out</button><button class="big" id="nextBtn" hidden>Next ➜</button></div>
   </div>`);
   const btns = wireSounds();
@@ -142,7 +142,7 @@ function qSpell(item) {
   const placed = Array(gs.length).fill(null); // index into tiles
   render(`<div class="card">${progressHTML()}
     <p class="prompt">What is it? Build the word!</p>
-    <div class="pic">${item.e}</div>
+    <div class="pic">${pic(item.e)}</div>
     <button class="big light" id="hear">🔊 Hear the word</button>
     <div class="slots">${gs.map((_, i) => `<button class="slot" data-s="${i}" aria-label="space ${i + 1}"></button>`).join('')}</div>
     <div class="tiles">${tiles.map((t, i) => `<button class="tilebtn" data-t="${i}">${t}</button>`).join('')}</div>
@@ -185,7 +185,7 @@ function qBalloon(item) {
     <button class="big purple" id="hear">🔊 Hear the word</button>
     <div class="sky" id="sky">${opts.map((o, i) => `<button class="balloon" data-w="${o.w}"
       style="left:${1 + i * 25}%;--bc:${cols[i]};--dur:${7 + Math.random() * 3}s;--delay:${-Math.random() * 6}s;--top:${20 + (i % 2) * 120}px">${o.w}</button>`).join('')}</div>
-    <div id="reveal" hidden><div class="pic pop">${item.e}</div><button class="big" id="nextBtn">Next ➜</button></div>
+    <div id="reveal" hidden><div class="pic pop">${pic(item.e)}</div><button class="big" id="nextBtn">Next ➜</button></div>
   </div>`);
   $$('.balloon').forEach(b => b.onclick = async () => {
     if (done) return;
@@ -208,10 +208,10 @@ function qAlien(item) {
     <p class="prompt">Blend it. Is it a real word or an alien word?</p>
     <div class="planet">${wordHTML(item.w)}</div>
     <div class="sortbtns">
-      <button class="sortbtn real" data-a="1"><span>👑</span>Real word</button>
-      <button class="sortbtn alien" data-a="0"><span>👽</span>Alien word</button>
+      <button class="sortbtn real" data-a="1"><span>${pic('👑')}</span>Real word</button>
+      <button class="sortbtn alien" data-a="0"><span>${pic('👽')}</span>Alien word</button>
     </div>
-    <div id="reveal" hidden><div class="pic pop">${item.e}</div><p class="prompt" id="msg"></p><button class="big" id="nextBtn">Next ➜</button></div>
+    <div id="reveal" hidden><div class="pic pop">${pic(item.e)}</div><p class="prompt" id="msg"></p><button class="big" id="nextBtn">Next ➜</button></div>
   </div>`);
   const btns = wireSounds(); let done = false;
   $$('.sortbtn').forEach(b => b.onclick = async () => {
@@ -231,10 +231,10 @@ function qAlien(item) {
 function finish() {
   const n = G.score, total = G.items.length, again = G.kind, st = G.newSticker;
   render(`<div class="card win">
-    <div class="pic">${n >= total - 1 ? '🏆' : '🌟'}</div>
+    <div class="pic">${pic(n >= total - 1 ? '🏆' : '🌟')}</div>
     <p class="prompt">${n >= total - 1 ? 'Super star reader!' : 'Good try! Keep practising!'}</p>
     <div class="starsrow" aria-label="${n} stars">${'⭐'.repeat(n)}</div>
-    ${st ? `<p class="prompt">You won a new sticker!</p><div class="pic pop">${st}</div>` : ''}
+    ${st ? `<p class="prompt">You won a new sticker!</p><div class="pic pop">${pic(st)}</div>` : ''}
     <div class="row"><button class="big" id="again">Play again</button><button class="big light" id="home2">🏠 Home</button></div>
   </div>`);
   confetti(30);
@@ -250,14 +250,14 @@ function shelf() {
   const mine = MyBooks.list;
   const badge = s => S.read.includes(s.id) ? '<span class="badge done">Read ✓</span>' : '';
   render(`<div class="stack">
-    <div class="hello"><div class="owl" aria-hidden="true">🦉</div><div class="bubble">Pick a book to read!</div></div>
+    <div class="hello"><div class="owl" aria-hidden="true">${pic('🦉')}</div><div class="bubble">Pick a book to read!</div></div>
     ${mine.length ? `<p class="prompt" style="text-align:left">Our books</p>
-    <div class="shelf">${mine.map(b => `<button class="cover" style="--bc:${SETTINGS[b.pages[0].setting].bc}" data-s="${esc(b.id)}">
+    <div class="shelf">${mine.map(b => `<button class="cover" style="--bc:${(SETTINGS[b.pages[0].setting] || SETTINGS.park).bc}" data-s="${esc(b.id)}">
       ${sceneHTML(b.pages[0], 'mini')}<b>${esc(b.title)}</b>${b.author ? `<small>by ${esc(b.author)}</small>` : ''}
       <span class="badge">${STAGES[b.stage].name}</span>${badge(b)}</button>`).join('')}</div>
     <p class="prompt" style="text-align:left">Library books</p>` : ''}
-    <div class="shelf">${storiesForLevel().map(s => `<button class="cover" style="--bc:${s.bc}" data-s="${s.id}">
-      <span class="ic">${s.icon}</span><b>${s.title}</b>
+    <div class="shelf">${storiesForLevel().map(s => `<button class="cover" style="--bc:${storyColour(s)}" data-s="${s.id}">
+      ${sceneHTML(pageOf(s, 0), 'mini')}<b>${s.title}</b>
       ${S.read.includes(s.id) ? badge(s) : `<span class="badge">${s.set === 'cvc' ? 'Level 1' : 'Level 2'}</span>`}</button>`).join('')}</div>
     <div class="row"><button class="big light hold" id="makeHold"><span class="fill"></span>✨ Grown-ups: make a book (press and hold)</button></div>
   </div>`);
@@ -271,13 +271,12 @@ function wordClass(story, raw) {
 }
 function readStory(story, p) {
   if (p >= story.pages.length) return storyQuiz(story);
-  const pg = story.pages[p];
-  const custom = !Array.isArray(pg);
-  const text = custom ? pg.text : pg[1];
+  const pg = pageOf(story, p);
+  const text = pg.text;
   const words = text.split(/\s+/).filter(Boolean);
-  const bc = custom ? SETTINGS[pg.setting].bc : story.bc;
+  const bc = (SETTINGS[pg.setting] || SETTINGS.park).bc;
   render(`<div class="page" style="--bc:${bc}">
-    ${custom ? sceneHTML(pg) : `<div class="scene" aria-hidden="true">${pg[0]}</div>`}
+    ${sceneHTML(pg)}
     ${p === 0 && story.author ? `<p class="byline">by ${esc(story.author)}</p>` : ''}
     <div class="text">${words.map((t, i) => {
       const clean = cleanWord(t);
@@ -323,21 +322,21 @@ function finishBook(story) {
 }
 function storyQuiz(story) {
   const q = story.q;
-  const icon = story.custom ? esc((story.pages[0].figures[0] || { e: '📖' }).e) : story.icon;
+  const icon = story.custom ? (story.pages[0].figures[0] || { e: '📖' }).e : story.icon;
   if (!q) {
     const st = finishBook(story);
-    render(`<div class="card win"><div class="pic">${icon}</div><p class="prompt">The End! You read the whole book!</p>
-      ${st ? `<p class="prompt">You won a new sticker!</p><div class="pic pop">${st}</div>` : ''}
+    render(`<div class="card win"><div class="pic">${pic(icon)}</div><p class="prompt">The End! You read the whole book!</p>
+      ${st ? `<p class="prompt">You won a new sticker!</p><div class="pic pop">${pic(st)}</div>` : ''}
       <div class="row"><button class="big" id="more">More books</button><button class="big light" id="home3">🏠 Home</button></div></div>`);
     confetti(24); say('The end! Well done. You read the whole book!');
     $('#more').onclick = shelf; $('#home3').onclick = home;
     return;
   }
   render(`<div class="card">
-    <div class="pic">${icon}</div>
+    <div class="pic">${pic(icon)}</div>
     <p class="prompt">The End! ${esc(q.text)}</p>
     <button class="big light" id="hearq">🔊 Hear the question</button>
-    <div class="choices">${q.options.map((o, i) => `<button class="choice" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+    <div class="choices">${q.options.map((o, i) => `<button class="choice" data-i="${i}">${pic(o)}</button>`).join('')}</div>
     <div class="row" id="after" hidden><button class="big" id="more">More books</button><button class="big light" id="home3">🏠 Home</button></div>
   </div>`);
   let answered = false;
@@ -364,7 +363,7 @@ function stickers() {
   render(`<div class="card">
     <p class="prompt">My sticker book</p>
     <p class="muted">${got < STICKERS.length ? `${toNext} more ⭐ for the next sticker!` : 'You have every sticker!'}</p>
-    <div class="stickers">${STICKERS.map((s, i) => i < got ? `<button class="stk got" data-s="${s}">${s}</button>` : `<div class="stk locked">?</div>`).join('')}</div>
+    <div class="stickers">${STICKERS.map((s, i) => i < got ? `<button class="stk got" data-s="${s}">${pic(s)}</button>` : `<div class="stk locked">?</div>`).join('')}</div>
   </div>`);
   $$('.stk.got').forEach(b => b.onclick = () => { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); });
   say(got ? `You have ${got} sticker${got === 1 ? '' : 's'}!` : 'Win stars to get stickers!');
@@ -423,6 +422,7 @@ function grownups() {
       <p>${S.stars} stars and ${S.read.length} of ${STORIES.length} books read.</p>
       <div class="row" style="justify-content:flex-start" id="resetRow"><button class="big light" id="reset">Reset stars and books</button></div>
     </section>
+    <p style="text-align:center;color:var(--ink-soft);font-size:.9rem">Pictures by <a href="https://openmoji.org" target="_blank" rel="noopener">OpenMoji</a>, CC BY-SA 4.0.</p>
   </div>`);
   $$('[data-l]').forEach(b => b.onclick = () => { S.level = b.dataset.l; save(); $$('[data-l]').forEach(x => x.classList.toggle('on', x === b)); });
   $('#voiceSel').onchange = e => { S.voice = e.target.value; save(); };

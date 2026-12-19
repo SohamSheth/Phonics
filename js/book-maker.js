@@ -4,7 +4,6 @@
 /* =====================================================================
    BOOK MAKER: a voice note or typed idea becomes a decodable picture book
    ===================================================================== */
-function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const clamp = (v, a, b, d) => Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d;
 
 /* ---------- Stages: which sounds and tricky words a child knows ---------- */
@@ -56,29 +55,6 @@ function classify(raw, stageKey, names) {
 }
 function bookWords(book) { return [book.title, ...book.pages.map(p => p.text)].join(' ').split(/\s+/).filter(Boolean); }
 function hardWords(book) { return [...new Set(bookWords(book).filter(t => classify(t, book.stage, book.names) === 'hard').map(cleanWord))]; }
-
-/* ---------- Picture settings (hand-drawn backgrounds) ---------- */
-const svgWrap = inner => `<svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
-const clouds = '<g fill="#fff"><ellipse cx="90" cy="48" rx="34" ry="12"/><ellipse cx="114" cy="40" rx="22" ry="12"/><ellipse cx="250" cy="66" rx="28" ry="10"/><ellipse cx="268" cy="60" rx="16" ry="9"/></g>';
-const sun = '<circle cx="345" cy="42" r="24" fill="#ffd34d"/><circle cx="345" cy="42" r="32" fill="#ffd34d" opacity=".3"/>';
-const starsDots = (fill) => `<g fill="${fill}">${[[30,30],[80,70],[140,25],[200,55],[260,20],[300,80],[370,110],[110,120],[30,140],[220,110]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.6 : 2.6}"/>`).join('')}</g>`;
-const SETTINGS = {
-  park:   { label: 'Park', bc: '#d9f2c9', svg: svgWrap(`<rect width="400" height="250" fill="#9fd8fb"/>${sun}${clouds}<ellipse cx="80" cy="195" rx="190" ry="60" fill="#8fd16a"/><ellipse cx="330" cy="205" rx="170" ry="55" fill="#7cc35a"/><rect y="200" width="400" height="50" fill="#6bb24c"/><rect x="52" y="120" width="10" height="50" fill="#8b5a2b"/><circle cx="57" cy="110" r="28" fill="#3f9e4d"/>`) },
-  beach:  { label: 'Beach', bc: '#fff0c2', svg: svgWrap(`<rect width="400" height="250" fill="#a8dcfa"/>${sun}${clouds}<rect y="118" width="400" height="62" fill="#3fa7e0"/><path d="M0 128 q20 -8 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><path d="M0 172 q100 -14 200 0 t200 0 V250 H0 Z" fill="#f5d78e"/>`) },
-  sea:    { label: 'Sea', bc: '#c9e8fb', svg: svgWrap(`<rect width="400" height="250" fill="#b5e2fb"/>${clouds}<rect y="100" width="400" height="150" fill="#2f8fd0"/><g stroke="#6fc0ef" stroke-width="3" fill="none"><path d="M10 140 q15 -8 30 0 t30 0"/><path d="M220 130 q15 -8 30 0 t30 0"/><path d="M120 190 q15 -8 30 0 t30 0"/><path d="M300 210 q15 -8 30 0 t30 0"/></g>`) },
-  night:  { label: 'Night', bc: '#d4d6f2', svg: svgWrap(`<rect width="400" height="250" fill="#1d2457"/>${starsDots('#fff6c7')}<circle cx="320" cy="55" r="26" fill="#fff3b0"/><circle cx="333" cy="47" r="22" fill="#1d2457"/><ellipse cx="120" cy="230" rx="240" ry="70" fill="#2c3a6e"/><ellipse cx="360" cy="240" rx="160" ry="55" fill="#263264"/>`) },
-  home:   { label: 'Home', bc: '#ffe6d0', svg: svgWrap(`<rect width="400" height="250" fill="#ffe3c9"/><rect x="40" y="36" width="120" height="86" rx="6" fill="#a8dcfa" stroke="#fff" stroke-width="8"/><path d="M100 36 V122 M40 79 H160" stroke="#fff" stroke-width="6"/><rect x="250" y="50" width="70" height="52" rx="4" fill="#f2a65a" stroke="#c9782f" stroke-width="5"/><circle cx="285" cy="76" r="12" fill="#ffd34d"/><rect y="178" width="400" height="72" fill="#c98a5a"/><ellipse cx="200" cy="215" rx="130" ry="22" fill="#e86f6f"/>`) },
-  farm:   { label: 'Farm', bc: '#f3e3c3', svg: svgWrap(`<rect width="400" height="250" fill="#a8dcfa"/>${sun}${clouds}<rect y="165" width="400" height="85" fill="#9bd36d"/><rect x="262" y="104" width="100" height="78" fill="#d9483b"/><polygon points="252,108 312,64 372,108" fill="#a3322a"/><rect x="296" y="138" width="32" height="44" fill="#fff"/><path d="M296 138 L328 182 M328 138 L296 182" stroke="#d9483b" stroke-width="4"/><g stroke="#8b5a2b" stroke-width="5"><path d="M0 178 H230 M0 196 H230"/><path d="M20 170 V205 M70 170 V205 M120 170 V205 M170 170 V205 M220 170 V205"/></g>`) },
-  forest: { label: 'Woods', bc: '#d4ecd0', svg: svgWrap(`<rect width="400" height="250" fill="#c5ecd3"/><rect y="190" width="400" height="60" fill="#5fae5a"/>${[[40,1],[110,.8],[190,1.1],[290,.9],[360,1.05]].map(([x, s]) => `<rect x="${x - 6}" y="${190 - 30 * s}" width="12" height="${30 * s + 4}" fill="#8b5a2b"/><polygon points="${x - 40 * s},${195 - 30 * s} ${x},${195 - 150 * s} ${x + 40 * s},${195 - 30 * s}" fill="${s > 1 ? '#2e8b57' : '#3fa36a'}"/>`).join('')}`) },
-  town:   { label: 'Town', bc: '#dde7f5', svg: svgWrap(`<rect width="400" height="250" fill="#b8e1fa"/>${clouds}${[[10,70,'#f2a65a'],[95,40,'#7bb3e0'],[180,90,'#e4789a'],[255,55,'#a98be0'],[335,80,'#f2a65a']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="70" height="${200 - y}" fill="${c}"/><g fill="#fff6c7">${[0, 1, 2, 3, 4].filter(r => y + 15 + r * 32 < 175).map(r => `<rect x="${x + 12}" y="${y + 15 + r * 32}" width="16" height="18"/><rect x="${x + 42}" y="${y + 15 + r * 32}" width="16" height="18"/>`).join('')}</g>`).join('')}<rect y="196" width="400" height="54" fill="#6b7280"/><path d="M0 223 H400" stroke="#fff" stroke-width="4" stroke-dasharray="26 18"/>`) },
-  snow:   { label: 'Snow', bc: '#e6f1fb', svg: svgWrap(`<rect width="400" height="250" fill="#b9d9f5"/>${starsDots('#fff')}<ellipse cx="90" cy="200" rx="200" ry="70" fill="#fff"/><ellipse cx="330" cy="210" rx="170" ry="60" fill="#f1f7ff"/><rect y="215" width="400" height="35" fill="#fff"/>`) },
-  space:  { label: 'Space', bc: '#ddd3f3', svg: svgWrap(`<rect width="400" height="250" fill="#1a1033"/>${starsDots('#fff')}<circle cx="300" cy="80" r="34" fill="#f2a65a"/><ellipse cx="300" cy="80" rx="58" ry="12" fill="none" stroke="#ffd98a" stroke-width="5"/><circle cx="70" cy="60" r="14" fill="#7bb3e0"/><ellipse cx="200" cy="270" rx="260" ry="80" fill="#9a8fb8"/><circle cx="120" cy="215" r="10" fill="#7f74a3"/><circle cx="260" cy="225" r="14" fill="#7f74a3"/>`) }
-};
-function sceneHTML(page, cls = '') {
-  const set = SETTINGS[page.setting] || SETTINGS.park;
-  return `<div class="stage ${cls}" aria-hidden="true">${set.svg}${(page.figures || []).map((f, i) =>
-    `<span class="fig s${f.s}" style="left:${f.x}%;top:${f.y}%;animation-delay:${(i * .5).toFixed(1)}s">${esc(f.e)}</span>`).join('')}</div>`;
-}
 
 /* ---------- Saving books: this device, plus the Claude page's private store when available ---------- */
 const MyBooks = {
@@ -205,7 +181,8 @@ Every other word MUST be decodable with the graphemes above. Never use any other
 Write exactly ${o.pages} pages that keep the heart of the parent's story, simplified, with a happy ending. Each page has one or two very short sentences, at most ${st.max} words on the page. Repeat useful words across pages. Use capital letters and full stops normally.
 
 For each page choose a setting from: ${Object.keys(SETTINGS).join(', ')}.
-For each page choose 1 to 4 emoji "figures" that show what happens on that page, each with x from 5 to 95 (left to right), y from 10 to 90 (top to bottom: things on the ground sit at about 72 to 82, things in the sky at 15 to 35), and size 1 (small), 2 (medium) or 3 (large). The main character is usually size 3. Do not overlap figures.
+For each page choose 1 to 4 emoji "figures" that show what happens on that page. Use ONLY emoji from this list, because the app has a drawing for each: ${ART_PALETTE}
+Give each figure an x from 5 to 95 (left to right), y from 10 to 90 (top to bottom: things on the ground sit at about 72 to 82, things in the sky at 15 to 35), and size 1 (small), 2 (medium) or 3 (large). The main character is usually size 3. Do not overlap figures.
 
 Also write a short title (decodable, up to 5 words), list the first names you used, and one simple question about the story with 3 emoji answer options, one correct.
 
