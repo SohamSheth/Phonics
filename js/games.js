@@ -370,9 +370,18 @@ function stickers() {
 }
 
 /* ---------- Grown-ups ---------- */
+function voiceOptions() {
+  const auto = pickVoice();
+  return `<option value="">Automatic${auto && !S.voice ? ` (${esc(auto.name)})` : ''}</option>` + englishVoices().map(v =>
+    `<option ${S.voice === v.name ? 'selected' : ''} value="${esc(v.name)}">${isBritish(v) ? '🇬🇧 ' : ''}${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+}
+function voiceTip() {
+  if (!voices.length) return 'No voices found yet. If this stays empty, open the app in Safari or Chrome.';
+  if (voices.some(isBritish)) return 'For the clearest British voice on an iPad or iPhone, download one: Settings → Accessibility → Spoken Content → Voices → English → UK, then pick <b>Kate (Enhanced)</b> or <b>Serena (Enhanced)</b>. Reopen the app afterwards.';
+  return '<b>No British voice on this device.</b> On an iPad or iPhone: Settings → Accessibility → Spoken Content → Voices → English → UK, download <b>Kate (Enhanced)</b> or <b>Serena (Enhanced)</b>, then reopen the app. On Android: Settings → Text-to-speech → Google → Install voice data → English (United Kingdom).';
+}
 function grownups() {
   G = null;
-  const enVoices = voices.filter(v => /^en/i.test(v.lang));
   render(`<div class="stack">${installHTML()}
     <section class="panel">
       <h2>Which words?</h2>
@@ -382,8 +391,9 @@ function grownups() {
     </section>
     <section class="panel">
       <h2>Voice</h2>
-      <label for="voiceSel" class="muted">Pick a British voice if there is one.</label>
-      <select id="voiceSel"><option value="">Automatic (British English if available)</option>${enVoices.map(v => `<option ${S.voice === v.name ? 'selected' : ''} value="${v.name}">${v.name} (${v.lang})</option>`).join('')}</select>
+      <label for="voiceSel" class="muted">British voices are listed first.</label>
+      <select id="voiceSel">${voiceOptions()}</select>
+      <p class="muted" id="voiceTip">${voiceTip()}</p>
       <label for="rate" class="muted">Speaking speed</label>
       <input id="rate" type="range" min="0.5" max="1.1" step="0.05" value="${S.rate}">
       <div class="row" style="justify-content:flex-start"><button class="big light" id="test">🔊 Test: c-a-t</button></div>
@@ -426,6 +436,8 @@ function grownups() {
   </div>`);
   $$('[data-l]').forEach(b => b.onclick = () => { S.level = b.dataset.l; save(); $$('[data-l]').forEach(x => x.classList.toggle('on', x === b)); });
   $('#voiceSel').onchange = e => { S.voice = e.target.value; save(); };
+  voiceListeners.length = 0;
+  voiceListeners.push(() => { const sel = $('#voiceSel'); if (sel) { sel.innerHTML = voiceOptions(); $('#voiceTip').innerHTML = voiceTip(); } });
   $('#rate').oninput = e => { S.rate = +e.target.value; save(); };
   $('#test').onclick = () => blend('cat');
   $('#reset').onclick = () => {

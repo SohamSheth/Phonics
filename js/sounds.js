@@ -61,13 +61,39 @@ idb.open().then(idb.all).then(all => { for (const k in all) recorded[k] = URL.cr
 
 /* ---------- Speech ---------- */
 let voices = [];
-function loadVoices() { try { voices = speechSynthesis.getVoices(); } catch (e) { voices = []; } }
-if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-function pickVoice() {
-  if (S.voice) { const v = voices.find(v => v.name === S.voice); if (v) return v; }
-  return voices.find(v => v.lang === 'en-GB' && /female|serena|kate|libby|sonia|google uk english female/i.test(v.name))
-    || voices.find(v => v.lang === 'en-GB') || voices.find(v => /^en/i.test(v.lang)) || null;
+const voiceListeners = [];
+function loadVoices() {
+  try { voices = speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+  voiceListeners.forEach(f => { try { f(); } catch (e) {} });
 }
+if ('speechSynthesis' in window) {
+  loadVoices();
+  try { speechSynthesis.addEventListener('voiceschanged', loadVoices); } catch (e) { speechSynthesis.onvoiceschanged = loadVoices; }
+}
+const langOf = v => String(v.lang || '').replace('_', '-').toLowerCase();
+const isBritish = v => langOf(v) === 'en-gb';
+// Novelty voices on Apple devices that would sound silly for phonics.
+const SILLY = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy|grandma|grandpa|eddy|flo|reed|rocko|sandy|shelley/i;
+const ACCENT_ORDER = ['en-gb', 'en-ie', 'en-au', 'en-nz', 'en-za', 'en-in', 'en-us'];
+function voiceScore(v) {
+  const n = v.name || ''; const l = langOf(v);
+  if (!/^en/.test(l) || SILLY.test(n)) return -1;
+  let s = (ACCENT_ORDER.length - Math.max(0, ACCENT_ORDER.indexOf(l))) * 100;
+  if (ACCENT_ORDER.indexOf(l) < 0) s = 50;
+  if (/premium|enhanced|natural|neural|online/i.test(n)) s += 30;   // the higher-quality downloads
+  if (/kate|serena|martha|stephanie|libby|sonia|hazel|maisie|google uk english female/i.test(n)) s += 20; // clear British voices
+  else if (/daniel|arthur|oliver|ryan|thomas|google uk english male|george/i.test(n)) s += 12;
+  if (v.localService) s += 2;
+  return s;
+}
+function englishVoices() { return voices.filter(v => voiceScore(v) >= 0).sort((a, b) => voiceScore(b) - voiceScore(a)); }
+function pickVoice() {
+  if (!voices.length) loadVoices();
+  if (S.voice) { const v = voices.find(v => v.name === S.voice); if (v) return v; }
+  return englishVoices()[0] || null;
+}
+// Words a computer voice says oddly on their own: "the" as "thee", "a" as the letter name "ay".
+const SAY_AS = { the: 'thuh', a: 'uh' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let run = 0; // bump to cancel any speaking sequence in progress
 // Safari (iPad/iPhone) quirks this works around: speech must first start from a tap; speech started
@@ -86,8 +112,10 @@ document.addEventListener('keydown', unlockSpeech, { once: true, capture: true }
 function say(text, rate) {
   return new Promise(res => {
     if (!speech.ok) { noSound(); return res(); }
-    const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+    const alone = String(text).trim().toLowerCase().replace(/[^a-z']/g, '');
+    const u = new SpeechSynthesisUtterance(/^[a-z']+$/i.test(String(text).trim().replace(/[.!?,]$/, '')) && SAY_AS[alone] ? SAY_AS[alone] : text);
+    const v = pickVoice(); u.lang = 'en-GB';
+    if (v) { try { u.voice = v; u.lang = v.lang; } catch (e) {} }
     u.rate = rate || S.rate; u.pitch = 1.05; u.volume = 1;
     speech.keep.push(u); if (speech.keep.length > 20) speech.keep.shift();
     let started = false, done = false;
